@@ -1,0 +1,38 @@
+:root{
+  --bg:#0f1724;
+  --card:#0b1220;
+  --muted:#94a3b8;
+  --accent:#60a5fa;
+  --success:#16a34a;
+  --warning:#f59e0b;
+  --danger:#ef4444;
+  --glass: rgba(255,255,255,0.03);
+}
+*{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+body{margin:0;background:linear-gradient(180deg,#071024 0%, #081126 100%);color:#e6eef8;min-height:100vh;padding:18px;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--glass);border-radius:12px;margin-bottom:18px;}
+.topbar h1{font-size:18px;margin:0}
+.topbar nav a{color:var(--accent);margin-left:12px;text-decoration:none}
+.container{max-width:1100px;margin:0 auto}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:12px;margin-bottom:12px;border:1px solid rgba(255,255,255,0.02)}
+.grid{display:grid;grid-template-columns:1fr 360px;gap:12px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.input,select,button,textarea{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px;border-radius:8px;color:inherit}
+.input:focus,select:focus,textarea:focus{outline:2px solid rgba(96,165,250,0.12)}
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{padding:8px;text-align:left;border-bottom:1px dashed rgba(255,255,255,0.03)}
+.badge{display:inline-block;padding:6px 8px;border-radius:999px;font-weight:600}
+.badge.success{background:rgba(16,185,129,0.12);color:var(--success);border:1px solid rgba(16,185,129,0.06)}
+.badge.warning{background:rgba(245,158,11,0.07);color:var(--warning);border:1px solid rgba(245,158,11,0.05)}
+.badge.danger{background:rgba(239,68,68,0.07);color:var(--danger);border:1px solid rgba(239,68,68,0.05)}
+.row{display:flex;gap:8px;align-items:center}
+.small{font-size:13px;color:var(--muted)}
+.form-col{display:flex;flex-direction:column;gap:8px}
+.btn{cursor:pointer;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));color:var(--accent)}
+.btn.ghost{background:transparent}
+.footer{text-align:center;margin-top:18px;color:var(--muted)}
+.actions{display:flex;gap:6px}
+.kpi{display:flex;gap:8px;align-items:center}
+.kpi .number{font-size:20px;font-weight:700}
+textarea.input{min-height:80px}
+@media (max-width:900px){.grid{grid-template-columns:1fr;}.topbar{flex-direction:column;align-items:flex-start;gap:8px}}

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tracking DO - SITTA</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Tracking Delivery Order (DO)</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="stok.html">Stok</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card" id="tracking-app">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <div class="small">Total DO</div>
+          <div class="number">{{ Object.keys(tracking).length }}</div>
+        </div>
+
+        <div>
+          <label class="small">Filter by status:</label>
+          <select v-model="filterStatus">
+            <option value="">Semua</option>
+            <option>Dalam Perjalanan</option>
+            <option>Selesai</option>
+            <option>Menunggu</option>
+          </select>
+        </div>
+      </div>
+
+      <hr>
+
+      <div class="grid" style="grid-template-columns:1fr 360px;">
+        <div>
+          <h3>Daftar DO</h3>
+          <table class="table">
+            <thead><tr><th>Nomor DO</th><th>Nama</th><th>Ekspedisi</th><th>Tanggal</th><th>Total</th><th>Aksi</th></tr></thead>
+            <tbody>
+              <tr v-for="(d, key) in filteredTrackingList" :key="key">
+                <td>{{ key }}</td>
+                <td>{{ d.nama }}</td>
+                <td>{{ d.ekspedisi }}</td>
+                <td>{{ d.tanggalKirim }}</td>
+                <td>{{ formatRupiah(d.total) }}</td>
+                <td><button class="btn" @click="viewDetail(key)">Detail</button></td>
+              </tr>
+              <tr v-if="filteredTrackingList.length===0"><td colspan="6" class="small">Belum ada DO sesuai filter.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <aside>
+          <h3>Tambah DO</h3>
+          <div class="form-col">
+            <label class="small">Nomor DO (auto)</label>
+            <input class="input" :value="nextDONumber" readonly>
+
+            <label class="small">NIM</label>
+            <input class="input" v-model="form.nim">
+
+            <label class="small">Nama</label>
+            <input class="input" v-model="form.nama">
+
+            <label class="small">Ekspedisi</label>
+            <select v-model="form.ekspedisi">
+              <option v-for="p in pengirimanList" :key="p.kode" :value="p.nama">{{ p.nama }}</option>
+            </select>
+
+            <label class="small">Paket Bahan Ajar</label>
+            <select v-model="form.paketKode">
+              <option value="">Pilih paket</option>
+              <option v-for="p in paket" :key="p.kode" :value="p.kode">{{ p.kode }} - {{ p.nama }}</option>
+            </select>
+
+            <div v-if="selectedPaket">
+              <div class="small">Isi paket:</div>
+              <ul class="small">
+                <li v-for="i in selectedPaket.isi" :key="i">{{ i }}</li>
+              </ul>
+              <div class="small">Harga paket: <strong>{{ formatRupiah(selectedPaket.harga) }}</strong></div>
+            </div>
+
+            <label class="small">Tanggal Kirim</label>
+            <input class="input" type="date" v-model="form.tanggalKirim">
+
+            <label class="small">Total Harga</label>
+            <input class="input" :value="formatRupiah(selectedPaket ? selectedPaket.harga : 0)" readonly>
+
+            <div class="row" style="justify-content:space-between;">
+              <div class="small">{{ formErrors }}</div>
+              <div>
+                <button class="btn" @click="addDO">Tambah DO</button>
+                <button class="btn ghost" @click="clearForm">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <hr>
+          <div v-if="detailKey">
+            <h4>Detail DO - {{ detailKey }}</h4>
+            <div class="small">Nama: {{ tracking[detailKey].nama }}</div>
+            <div class="small">NIM: {{ tracking[detailKey].nim }}</div>
+            <div class="small">Status: {{ tracking[detailKey].status }}</div>
+            <div class="small">Perjalanan:</div>
+            <ul class="small">
+              <li v-for="p in tracking[detailKey].perjalanan" :key="p.waktu">{{ p.waktu }} — {{ p.keterangan }}</li>
+            </ul>
+            <button class="btn" @click="addTravelEvent(detailKey)">Tambah Event Perjalanan</button>
+          </div>
+
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+  <script src="js/dataBahanAjar.js"></script>
+  <script src="js/tracking-app.js"></script>
+</body>
+</html>

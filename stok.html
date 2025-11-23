@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Stok Bahan Ajar - SITTA</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Stok Bahan Ajar</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="tracking.html">Tracking DO</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <div>
+        <section class="card" id="stok-app">
+          <!-- root for stok app -->
+          <div class="row" style="justify-content:space-between;">
+            <div class="kpi">
+              <div class="small">Total Item</div>
+              <div class="number">{{ stok.length }}</div>
+            </div>
+            <div class="kpi">
+              <div class="small">Perlu Reorder</div>
+              <div class="number">{{ lowStockCount }}</div>
+            </div>
+          </div>
+
+          <hr>
+
+          <div class="controls">
+            <select v-model="filter.upbjj">
+              <option value="">Semua UT-Daerah</option>
+              <option v-for="u in upbjjList" :key="u" :value="u">{{ u }}</option>
+            </select>
+
+            <select v-model="filter.kategori" :disabled="!filter.upbjj">
+              <option value="">Semua Kategori</option>
+              <option v-for="k in kategoriList" :key="k" :value="k">{{ k }}</option>
+            </select>
+
+            <select v-model="filter.status">
+              <option value="">Semua Status</option>
+              <option value="aman">Aman</option>
+              <option value="menipis">Menipis</option>
+              <option value="kosong">Kosong</option>
+            </select>
+
+            <label class="row small"><input type="checkbox" v-model="filter.showBelowSafety"> &lt; Safety</label>
+            <label class="row small"><input type="checkbox" v-model="filter.showZero"> = 0</label>
+
+            <select v-model="sort.by">
+              <option value="">Sort (tidak)</option>
+              <option value="judul">Judul</option>
+              <option value="qty">Stok</option>
+              <option value="harga">Harga</option>
+            </select>
+            <select v-model="sort.dir">
+              <option value="asc">Asc</option>
+              <option value="desc">Desc</option>
+            </select>
+
+            <button class="btn" @click="resetFilters">Reset</button>
+          </div>
+
+          <hr>
+
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Kode</th><th>Judul</th><th>Kategori</th><th>UT-Daerah</th><th>Rak</th><th>Stok</th><th>Safety</th><th>Status</th><th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(item, idx) in filteredAndSorted" :key="item.kode">
+                <td>{{ item.kode }}</td>
+                <td>
+                  <div><strong>{{ item.judul }}</strong></div>
+                  <div class="small" v-html="item.catatanHTML"></div>
+                </td>
+                <td>{{ item.kategori }}</td>
+                <td>{{ item.upbjj }}</td>
+                <td>{{ item.lokasiRak }}</td>
+                <td>{{ item.qty }}</td>
+                <td>{{ item.safety }}</td>
+                <td>
+                  <span class="badge" :class="statusClass(item)">
+                    {{ statusText(item) }}
+                  </span>
+                </td>
+                <td class="actions">
+                  <button class="btn" @click="openEdit(idx)">Edit</button>
+                  <button class="btn ghost" @click="removeItem(idx)">Hapus</button>
+                </td>
+              </tr>
+              <tr v-if="filteredAndSorted.length===0">
+                <td colspan="9" class="small">Tidak ada data sesuai filter.</td>
+              </tr>
+            </tbody>
+          </table>
+
+        </section>
+      </div>
+
+      <aside>
+        <section class="card">
+          <h3>Tambah / Edit Item</h3>
+          <div class="form-col">
+            <label class="small">Kode</label>
+            <input class="input" v-model="form.kode">
+
+            <label class="small">Judul</label>
+            <input class="input" v-model="form.judul">
+
+            <label class="small">Kategori</label>
+            <select v-model="form.kategori">
+              <option v-for="k in kategoriList" :key="k" :value="k">{{ k }}</option>
+            </select>
+
+            <label class="small">UT-Daerah</label>
+            <select v-model="form.upbjj">
+              <option v-for="u in upbjjList" :key="u" :value="u">{{ u }}</option>
+            </select>
+
+            <label class="small">Lokasi Rak</label>
+            <input class="input" v-model="form.lokasiRak">
+
+            <label class="small">Harga</label>
+            <input class="input" v-model.number="form.harga" type="number">
+
+            <label class="small">Qty</label>
+            <input class="input" v-model.number="form.qty" type="number">
+
+            <label class="small">Safety</label>
+            <input class="input" v-model.number="form.safety" type="number">
+
+            <label class="small">Catatan (HTML diperbolehkan)</label>
+            <textarea class="input" v-model="form.catatanHTML"></textarea>
+
+            <div class="row" style="justify-content:space-between;">
+              <div class="small">{{ formErrors }}</div>
+              <div>
+                <button class="btn" @click="addOrUpdate">{{ editIndex===null ? 'Tambah' : 'Simpan' }}</button>
+                <button class="btn ghost" @click="clearForm">Batal</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3>Petunjuk</h3>
+          <ul class="small">
+            <li>Pilih UT-daerah untuk menampilkan kategori dependent.</li>
+            <li>Gunakan checkbox &lt; Safety atau = 0 untuk menandai stok kritis.</li>
+            <li>Untuk edit klik tombol Edit, ubah lalu Simpan.</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+  <script src="js/dataBahanAjar.js"></script>
+  <script src="js/stok-app.js"></script>
+</body>
+</html>
